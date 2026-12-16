@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jgesteves89.github.io/html-presenter/sitemap.xml
