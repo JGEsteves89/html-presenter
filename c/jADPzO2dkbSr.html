@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Shared page</title><style>
+html,body{margin:0;height:100%;font-family:system-ui,Helvetica,Arial,sans-serif;background:#f4f6f8;color:#1f2a33}
+.box{max-width:340px;margin:18vh auto 0;padding:24px;text-align:center}
+input,button{font:inherit;width:100%;padding:12px;margin-top:12px;border-radius:10px;border:1px solid #b9c3cc;box-sizing:border-box}
+button{background:#12466e;color:#fff;border:0}#m{color:#b00020;min-height:1.4em;margin-top:10px}
+iframe{border:0;width:100%;height:100vh;height:100dvh;display:block;background:#fff}
+</style></head><body>
+<div class="box" id="box"><h2 id="t">Opening…</h2><p id="m"></p></div>
+<script>
+const MODE="code",DATA="FSe-n0WZeuMXodcpTrpYFApAlA7QiCIuAHhKjdhlElFJ0kEUX2Lq72pnCyVNwhOpYQrUEyCu_9a-kgnSrBkiy4-PsDicgNQuggLl2lScnAvNie7Cnnc4l3vohtmas5Q7VlTFVje2VOFpJuaEQOy6jJRvy5boqJ72nAWAufZV5XWEwDgtzNaY1SQAoXxh9zafs_XhvNW0RrZ_NgBzruPivEPZtTVTZuQkPF4FWShTb0UfYRrmukqSGxyIbJguhqqAqjDijkS6wLBKa0fBq3rz3cGECTOVv9dpchXqaB5qZMpUdHxpFP7Aq3TYPNe0ygQtJXlkbeaIwmXJLYHXy3J7LDkd7eYlNBFfjWTRocjx9oHRaoSsCMhsWTJDQeLJUkIbCCcSAuLj8YGRelj932i4xaAsfzjj3ugd8C7gKcL4-i85CARJ";
+const u8=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const $=id=>document.getElementById(id);
+async function show(key,off){const d=u8(DATA),iv=d.slice(off,off+12),ct=d.slice(off+12);
+ const buf=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ct);
+ const txt=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+ document.body.innerHTML="";const f=document.createElement("iframe");
+ f.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms");
+ f.srcdoc=txt;document.body.appendChild(f);}
+async function main(){
+ if(!crypto.subtle){$("t").textContent="Please open this link with https.";return;}
+ if(MODE==="link"){const k=location.hash.slice(1);
+  if(!k){$("t").textContent="This link is incomplete.";$("m").textContent="Use the full link, including the part after #.";return;}
+  try{await show(await crypto.subtle.importKey("raw",u8(k),"AES-GCM",false,["decrypt"]),0);}
+  catch(e){$("t").textContent="This link is not correct.";$("m").textContent="Check that you copied the whole link.";}
+ }else{
+  $("t").textContent="This page needs a code";
+  $("box").insertAdjacentHTML("beforeend",'<form id="f"><input id="c" type="password" autocomplete="off" placeholder="Code" autofocus><button>Open</button></form>');
+  $("f").onsubmit=async e=>{e.preventDefault();$("m").textContent="";const d=u8(DATA),salt=d.slice(0,16);
+   try{const b=await crypto.subtle.importKey("raw",new TextEncoder().encode($("c").value),"PBKDF2",false,["deriveKey"]);
+    const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},b,{name:"AES-GCM",length:256},false,["decrypt"]);
+    await show(k,16);}catch(x){$("m").textContent="Wrong code. Try again.";}};}
+}
+main();
+</script></body></html>
