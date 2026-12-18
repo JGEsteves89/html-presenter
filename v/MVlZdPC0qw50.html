@@ -18,7 +18,8 @@ async function show(key,off){const d=u8(DATA),iv=d.slice(off,off+12),ct=d.slice(
  const txt=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
  document.getElementById("box").remove();const f=document.createElement("iframe");
  f.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms allow-downloads");
- f.srcdoc=txt;document.body.insertBefore(f,document.body.firstChild);}
+ f.srcdoc=txt;document.body.insertBefore(f,document.body.firstChild);
+ addEventListener("message",e=>{if(e.source!==f.contentWindow||!e.data)return;const k="pgstore:"+location.pathname;try{if(e.data.k==="set")localStorage.setItem(k,String(e.data.v).slice(0,200000));else if(e.data.k==="get")f.contentWindow.postMessage({k:"val",v:localStorage.getItem(k)},"*")}catch(_){}});}
 async function main(){
  try{DATA=(await (await fetch(location.pathname.replace(/\.html$/,".dat")+"?t="+Date.now(),{cache:"no-store"})).text()).trim();}catch(e){$("t").textContent="Could not load the page. Check your connection.";return;}
  if(!crypto.subtle){$("t").textContent="Please open this link with https.";return;}
