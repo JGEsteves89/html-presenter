@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Shared page</title><style>
+<title>Shared page</title><script>(function(){var P=location.pathname.split('/').filter(Boolean),id=(P[P.length-1]||'x').replace(/\.html$/,''),h=2166136261;for(var i=0;i<id.length;i++)h=Math.imul(h^id.charCodeAt(i),16777619)>>>0;h=(h^(h>>>15))>>>0;var hue=h%360;var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="hsl('+hue+',65%,45%)"/></svg>';var l=document.createElement('link');l.rel='icon';l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(svg);document.querySelectorAll('link[rel~=icon]').forEach(function(x){x.remove()});document.head.appendChild(l);window.__hue=hue})();</script><style>
 html,body{margin:0;height:100%;font-family:system-ui,Helvetica,Arial,sans-serif;background:#f4f6f8;color:#1f2a33}
 .box{max-width:340px;margin:18vh auto 0;padding:24px;text-align:center}
 input,button{font:inherit;width:100%;padding:12px;margin-top:12px;border-radius:10px;border:1px solid #b9c3cc;box-sizing:border-box}
@@ -16,6 +16,7 @@ const $=id=>document.getElementById(id);
 async function show(key,off){const d=u8(DATA),iv=d.slice(off,off+12),ct=d.slice(off+12);
  const buf=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ct);
  const txt=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+ try{const dd=new DOMParser().parseFromString(txt,"text/html");const tt=((dd.title||"").trim())||((dd.querySelector("h1")||{}).textContent||"").trim();if(tt)document.title=tt.slice(0,200);}catch(_){}
  document.getElementById("box").remove();const f=document.createElement("iframe");
  f.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms allow-downloads");
  f.srcdoc=txt;document.body.insertBefore(f,document.body.firstChild);
