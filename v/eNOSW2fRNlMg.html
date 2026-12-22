@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Shared page</title><script>(function(){var P=location.pathname.split('/').filter(Boolean),id=(P[P.length-1]||'x').replace(/\.html$/,''),h=2166136261;for(var i=0;i<id.length;i++)h=Math.imul(h^id.charCodeAt(i),16777619)>>>0;h=(h^(h>>>15))>>>0;var hue=h%360;var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="hsl('+hue+',65%,45%)"/></svg>';var l=document.createElement('link');l.rel='icon';l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(svg);document.querySelectorAll('link[rel~=icon]').forEach(function(x){x.remove()});document.head.appendChild(l);window.__hue=hue})();</script><style>
+html,body{margin:0;height:100%;font-family:system-ui,Helvetica,Arial,sans-serif;background:#f4f6f8;color:#1f2a33}
+.box{max-width:340px;margin:18vh auto 0;padding:24px;text-align:center}
+input,button{font:inherit;width:100%;padding:12px;margin-top:12px;border-radius:10px;border:1px solid #b9c3cc;box-sizing:border-box}
+button{background:#12466e;color:#fff;border:0}#m{color:#b00020;min-height:1.4em;margin-top:10px}
+iframe{border:0;width:100%;height:100vh;height:100dvh;display:block;background:#fff}
+</style></head><body>
+<div class="box" id="box"><h2 id="t">Opening…</h2><p id="m"></p></div>
+<script>
+const MODE="link";let DATA="";
+const u8=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const $=id=>document.getElementById(id);
+async function show(key,off){const d=u8(DATA),iv=d.slice(off,off+12),ct=d.slice(off+12);
+ const buf=await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ct);
+ const txt=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+ try{const dd=new DOMParser().parseFromString(txt,"text/html");const tt=((dd.title||"").trim())||((dd.querySelector("h1")||{}).textContent||"").trim();if(tt)document.title=tt.slice(0,200);}catch(_){}
+ document.getElementById("box").remove();const f=document.createElement("iframe");
+ f.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms allow-downloads");
+ f.srcdoc=txt;document.body.insertBefore(f,document.body.firstChild);
+ addEventListener("message",e=>{if(e.source!==f.contentWindow||!e.data)return;const k="pgstore:"+location.pathname;try{if(e.data.k==="set")localStorage.setItem(k,String(e.data.v).slice(0,200000));else if(e.data.k==="get")f.contentWindow.postMessage({k:"val",v:localStorage.getItem(k)},"*")}catch(_){}});}
+async function main(){
+ try{DATA=(await (await fetch(location.pathname.replace(/\.html$/,".dat")+"?t="+Date.now(),{cache:"no-store"})).text()).trim();}catch(e){$("t").textContent="Could not load the page. Check your connection.";return;}
+ if(!crypto.subtle){$("t").textContent="Please open this link with https.";return;}
+ if(MODE==="link"){const k=location.hash.slice(1);
+  if(!k){$("t").textContent="This link is incomplete.";$("m").textContent="Use the full link, including the part after #.";return;}
+  try{await show(await crypto.subtle.importKey("raw",u8(k),"AES-GCM",false,["decrypt"]),0);}
+  catch(e){$("t").textContent="This link is not correct.";$("m").textContent="Check that you copied the whole link.";}
+ }else{
+  $("t").textContent="This page needs a code";
+  $("box").insertAdjacentHTML("beforeend",'<form id="f"><input id="c" type="password" autocomplete="off" placeholder="Code" autofocus><button>Open</button></form>');
+  $("f").onsubmit=async e=>{e.preventDefault();$("m").textContent="";const d=u8(DATA),salt=d.slice(0,16);
+   try{const b=await crypto.subtle.importKey("raw",new TextEncoder().encode($("c").value),"PBKDF2",false,["deriveKey"]);
+    const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},b,{name:"AES-GCM",length:256},false,["decrypt"]);
+    await show(k,16);}catch(x){$("m").textContent="Wrong code. Try again.";}};}
+}
+main();
+</script><style>.shbtn{width:auto;margin:0;font:600 14px system-ui,Helvetica,Arial,sans-serif;padding:6px 16px;border:0;border-radius:24px;background:#12466e;color:#fff;min-height:36px;-webkit-appearance:none}#shtop{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:2147483647;box-shadow:0 1px 6px rgba(0,0,0,.35)}#shnote{position:fixed;top:calc(52px + env(safe-area-inset-top,0px));right:8px;font:14px system-ui,sans-serif;background:#2a7a3b;color:#fff;padding:6px 14px;border-radius:14px;white-space:nowrap;z-index:2147483647}#shnote:empty{display:none}</style><button id="shtop" class="shbtn" type="button">Share</button><span id="shnote"></span><script>(function(){var bs=document.querySelectorAll('.shbtn'),n=document.getElementById('shnote');var go=function(){var u=location.href,T=document.title;var ok=function(){n.textContent='Link copied';setTimeout(function(){n.textContent=''},2500)};var fb=function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,function(){prompt('Copy this link',u)})}else{prompt('Copy this link',u)}};if(navigator.share){navigator.share({url:u,title:T}).catch(function(e){if(e&&e.name!=='AbortError')fb()})}else{fb()}};for(var i=0;i<bs.length;i++)bs[i].onclick=go;try{if('jgesteves-pages'!=='__'+'GC__'){new Image().src='https://jgesteves-pages.goatcounter.com/count?p='+encodeURIComponent(location.pathname)+'&t=Shared%20page&rnd='+Math.random()}}catch(e){}})();</script></body></html>
